@@ -1,0 +1,74 @@
+---
+import { SHOW_LINKS } from '../data/showData';
+---
+
+<header class="sticky top-0 z-50 border-b-2 border-crimson/80 bg-obsidian">
+  <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-6 lg:px-8">
+    <!-- Real All Bizzness Sports Podcast Crest -->
+    <a href="#top" class="group flex items-center gap-3 focus-visible:rounded-lg">
+      <picture class="shrink-0">
+        <source srcset="/assets/all-bizzness-sports-logo-thumb.avif" type="image/avif" />
+        <source srcset="/assets/all-bizzness-sports-logo-thumb.webp" type="image/webp" />
+        <img
+          src="/assets/all-bizzness-sports-logo-thumb.webp"
+          alt="All Bizzness Sports Podcast Crest"
+          width="48"
+          height="48"
+          fetchpriority="high"
+          decoding="async"
+          class="h-11 w-11 rounded-lg object-contain transition-transform duration-200 group-hover:scale-105 sm:h-12 sm:w-12"
+        />
+      </picture>
+      <div class="leading-none">
+        <span class="block font-display text-xl font-extrabold uppercase tracking-wide text-white sm:text-2xl">
+          All Bizzness <span class="text-crimson">Sports</span>
+        </span>
+        <span class="mt-0.5 flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-200">
+          <span class="inline-block h-2 w-2 rounded-full bg-crimson" aria-hidden="true"></span>
+          Live From The Holler · Yog &amp; The Bone
+        </span>
+      </div>
+    </a>
+
+    <!-- Clean Primary Nav -->
+    <nav class="hidden items-center gap-6 md:flex" aria-label="Primary navigation">
+      <a href="#theater" class="font-display text-base font-bold uppercase tracking-wider text-white transition hover:text-ruby">
+        Watch
+      </a>
+      <a href="#archive" class="font-display text-base font-bold uppercase tracking-wider text-slate-200 transition hover:text-ruby">
+        Broadcasts
+      </a>
+      <a href="#segments" class="font-display text-base font-bold uppercase tracking-wider text-slate-200 transition hover:text-ruby">
+        Segments
+      </a>
+      <a href="#hosts" class="font-display text-base font-bold uppercase tracking-wider text-slate-200 transition hover:text-ruby">
+        Hosts
+      </a>
+      <a href="#friends" class="font-display text-base font-bold uppercase tracking-wider text-slate-200 transition hover:text-ruby">
+        Friends of the Show
+      </a>
+    </nav>
+
+    <!-- Stream Actions -->
+    <div class="flex items-center gap-2">
+      <a
+        href={SHOW_LINKS.spotify}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hidden items-center gap-1.5 rounded-lg border border-line bg-slatepanel px-3 py-1.5 font-display text-sm font-bold uppercase tracking-wider text-white transition hover:border-crimson hover:text-ruby sm:inline-flex"
+      >
+        <span>Spotify</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+      <a
+        href={SHOW_LINKS.youtube}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 rounded-lg bg-crimson px-3.5 py-1.5 font-display text-sm font-bold uppercase tracking-wider text-white transition hover:bg-ruby"
+      >
+        <span>YouTube</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </div>
+</header>

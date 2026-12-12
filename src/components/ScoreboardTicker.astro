@@ -1,0 +1,131 @@
+---
+export interface ScoreboardGame {
+  id: string;
+  league: 'NHL' | 'PJHL' | 'OSHL';
+  category: 'NHL' | 'LOCAL';
+  status: 'LIVE' | 'FINAL' | 'UPCOMING';
+  statusLabel: string;
+  awayTeam: string;
+  awayScore: string;
+  homeTeam: string;
+  homeScore: string;
+  note?: string;
+}
+
+interface Props {
+  initialGames: ScoreboardGame[];
+  updatedAt: string;
+  apiUrl: string;
+}
+
+const { initialGames, updatedAt, apiUrl } = Astro.props;
+---
+
+<section
+  aria-label="Live and recent scoreboard"
+  class="border-b border-line bg-[#0E121B]"
+  data-scoreboard-root
+  data-api-url={apiUrl}
+>
+  <div class="mx-auto max-w-7xl px-4 py-2 sm:px-6 lg:px-8">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <!-- Compact Ticker Header + Accessible Filter Tabs -->
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="inline-flex items-center gap-1.5 rounded bg-crimson px-2 py-0.5">
+          <span class="h-1.5 w-1.5 rounded-full bg-white animate-pulse" aria-hidden="true"></span>
+          <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-white">
+            Scoreboard
+          </span>
+        </div>
+
+        <div
+          class="flex items-center gap-1 overflow-x-auto no-scrollbar"
+          role="tablist"
+          focusgroup="tablist nomemory"
+          aria-label="Filter scoreboard by league"
+          data-score-tablist
+        >
+          <button
+            type="button"
+            role="tab"
+            id="score-tab-all"
+            data-score-filter="ALL"
+            aria-selected="true"
+            focusgroupstart
+            class="shrink-0 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-white transition"
+          >
+            All
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="score-tab-local"
+            data-score-filter="LOCAL"
+            aria-selected="false"
+            class="shrink-0 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-300 hover:text-white transition"
+          >
+            Local (PJHL · OSHL)
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="score-tab-nhl"
+            data-score-filter="NHL"
+            aria-selected="false"
+            class="shrink-0 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-300 hover:text-white transition"
+          >
+            NHL
+          </button>
+        </div>
+      </div>
+
+      <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-300">
+        <span data-score-updated>Synced {updatedAt}</span>
+      </div>
+    </div>
+
+    <!-- Compact fixed-height horizontal rail (zero CLS) -->
+    <div
+      class="mt-2 flex min-h-[68px] gap-2.5 overflow-x-auto pb-0.5 no-scrollbar"
+      data-score-rail
+      aria-live="polite"
+    >
+      {initialGames.map((game) => (
+        <article
+          class="flex w-[198px] shrink-0 flex-col justify-between rounded-lg border border-line bg-slatepanel px-3 py-2 transition hover:border-crimson"
+          data-score-card
+          data-category={game.category}
+          data-league={game.league}
+        >
+          <div class="flex items-center justify-between gap-2 font-mono text-[10px] font-bold uppercase tracking-wider">
+            <span class="rounded bg-obsidian px-1.5 py-0.5 text-white border border-line">
+              {game.league}
+            </span>
+            <span
+              class:list={[
+                game.status === 'LIVE'
+                  ? 'text-ruby'
+                  : game.status === 'FINAL'
+                    ? 'text-slate-300'
+                    : 'text-slate-200'
+              ]}
+            >
+              {game.status === 'LIVE' ? `● ${game.statusLabel}` : game.statusLabel}
+            </span>
+          </div>
+
+          <div class="mt-1.5 space-y-0.5 font-mono text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="truncate font-semibold text-slate-100">{game.awayTeam}</span>
+              <span class="font-bold text-white tabular-nums">{game.awayScore}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="truncate font-semibold text-slate-100">{game.homeTeam}</span>
+              <span class="font-bold text-white tabular-nums">{game.homeScore}</span>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

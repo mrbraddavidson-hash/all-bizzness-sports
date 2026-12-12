@@ -1,0 +1,24 @@
+{
+  "name": "All Bizzness Sports",
+  "alternateName": "All Bizzness Sports Podcast",
+  "description": "A local-first sports podcast hosted by Yog and The Bone, connecting community sports, regional hockey, and big-league storylines.",
+  "url": "https://allbizznesssports.com/",
+  "language": "en-CA",
+  "areaServed": ["Tweed", "Hastings", "Quinte", "Frankford", "Trenton", "Centre Hastings"],
+  "officialLinks": {
+    "website": "https://allbizznesssports.com/",
+    "about": "https://allbizznesssports.com/about/",
+    "contact": "https://allbizznesssports.com/contact/",
+    "faq": "https://allbizznesssports.com/ai/faq.json",
+    "security": "https://allbizznesssports.com/.well-known/security.txt",
+    "facebook": "https://www.facebook.com/profile.php?id=61593014556797",
+    "youtube": "https://www.youtube.com/@AllBizznessSports"
+  },
+  "authoritativePages": [
+    "https://allbizznesssports.com/",
+    "https://allbizznesssports.com/about/",
+    "https://allbizznesssports.com/contact/",
+    "https://allbizznesssports.com/privacy/",
+    "https://allbizznesssports.com/terms/"
+  ]
+}

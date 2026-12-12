@@ -1,0 +1,130 @@
+---
+import type { BroadcastEpisode } from '../data/episodes';
+
+interface Props {
+  episodes: BroadcastEpisode[];
+}
+
+const { episodes } = Astro.props;
+---
+
+<section id="archive" class="border-t-2 border-line py-10 sm:py-12">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col justify-between gap-4 border-l-4 border-crimson pl-4 sm:flex-row sm:items-end">
+      <div>
+        <p class="font-mono text-xs font-bold uppercase tracking-[0.18em] text-ruby">
+          Date-Indexed Broadcast Library
+        </p>
+        <h2 class="mt-0.5 font-display text-3xl font-extrabold uppercase text-white sm:text-4xl">
+          Broadcast Archive
+        </h2>
+      </div>
+
+      <!-- Quick Archive Search -->
+      <div class="w-full sm:w-72">
+        <label for="archive-search" class="sr-only">Filter broadcasts by date, guest, or topic</label>
+        <input
+          id="archive-search"
+          type="search"
+          placeholder="Search guest, team, or YYYY-MM-DD..."
+          data-archive-search
+          class="w-full rounded-lg border border-line bg-slatepanel px-3.5 py-2 text-sm text-white placeholder:text-slate-400 focus:border-crimson focus:outline-none"
+        />
+      </div>
+    </div>
+
+    <div
+      class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+      data-archive-grid
+    >
+      {episodes.map((ep, idx) => (
+        <article
+          class:list={[
+            'archive-card-item arena-panel group flex flex-col overflow-hidden rounded-xl transition duration-200 hover:-translate-y-0.5 hover:border-crimson',
+            idx === 0 && 'border-crimson ring-1 ring-crimson/40'
+          ]}
+          data-episode-card
+          data-search-text={`${ep.date} ${ep.displayDate} ${ep.headline} ${ep.guest ?? ''} ${ep.tags.join(' ')} ${ep.summary}`.toLowerCase()}
+        >
+          <button
+            type="button"
+            class="relative aspect-video w-full overflow-hidden bg-obsidian text-left"
+            data-load-episode
+            data-youtube-id={ep.youtubeId}
+            data-date={ep.date}
+            data-display-date={ep.displayDate}
+            data-runtime={ep.runtime}
+            data-headline={ep.headline}
+            data-guest={ep.guest ?? ''}
+            data-summary={ep.summary}
+            data-tags={ep.tags.join('|')}
+            aria-label={`Load ${ep.displayDate} broadcast into theater: ${ep.headline}`}
+          >
+            <img
+              src={`https://i.ytimg.com/vi/${ep.youtubeId}/hqdefault.jpg`}
+              alt={`Broadcast thumbnail from ${ep.displayDate}`}
+              width="480"
+              height="360"
+              loading="lazy"
+              decoding="async"
+              class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian/90 via-obsidian/15 to-transparent"></div>
+
+            <span class="absolute left-3 top-3 rounded border border-white/30 bg-obsidian px-2 py-0.5 font-mono text-[11px] font-bold text-white shadow-md">
+              {ep.date}
+            </span>
+            <span class="absolute right-3 top-3 rounded bg-crimson px-2 py-0.5 font-mono text-[11px] font-bold text-white">
+              {ep.runtime}
+            </span>
+
+            <span class="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-md border border-crimson bg-obsidian px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-white shadow-md transition group-hover:bg-crimson">
+              ▶ Load in Theater
+            </span>
+          </button>
+
+          <div class="flex flex-1 flex-col justify-between p-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 font-mono text-[11px] font-semibold text-slate-300">
+                <time datetime={ep.date} class="shrink-0 whitespace-nowrap">{ep.displayDate}</time>
+                {ep.guest && (
+                  <span class="truncate text-ruby">Guest: {ep.guest}</span>
+                )}
+              </div>
+
+              <h3 class="mt-1.5 font-display text-xl font-extrabold uppercase leading-snug text-white transition group-hover:text-ruby">
+                {ep.headline}
+              </h3>
+
+              <p class="mt-2 line-clamp-3 text-xs leading-relaxed text-slate-200">
+                {ep.summary}
+              </p>
+            </div>
+
+            <div class="mt-4 flex items-center justify-between border-t border-line pt-3">
+              <div class="flex flex-wrap gap-1.5">
+                {ep.tags.slice(0, 2).map((tag) => (
+                  <span class="rounded border border-line bg-obsidian px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-200">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+              <a
+                href={`https://www.youtube.com/watch?v=${ep.youtubeId}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="font-mono text-[11px] font-bold uppercase tracking-wider text-white hover:text-ruby transition"
+              >
+                YouTube ↗
+              </a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <p class="mt-6 hidden text-center font-mono text-sm text-slate-200" data-archive-empty>
+      No broadcasts matched your filter. Try searching a date like <span class="text-white font-bold">2026-12-06</span> or a team name.
+    </p>
+  </div>
+</section>

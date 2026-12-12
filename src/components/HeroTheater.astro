@@ -1,0 +1,164 @@
+---
+import type { BroadcastEpisode } from '../data/episodes';
+import { SHOW_LINKS } from '../data/showData';
+
+interface Props {
+  episode: BroadcastEpisode;
+}
+
+const { episode } = Astro.props;
+const posterUrl = `https://i.ytimg.com/vi/${episode.youtubeId}/hqdefault.jpg`;
+const watchUrl = `https://www.youtube.com/watch?v=${episode.youtubeId}`;
+---
+
+<section id="theater" class="relative py-5 sm:py-7">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <!-- Compact High-Contrast Masthead -->
+    <div class="mb-4 flex flex-col justify-between gap-2 border-l-4 border-crimson pl-4 lg:flex-row lg:items-end">
+      <div>
+        <p class="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-ruby">
+          Tweed · Hastings · Quinte · Frankford · Trenton · Centre Hastings
+        </p>
+        <h1 class="mt-0.5 font-display text-4xl font-extrabold uppercase leading-[0.95] text-white sm:text-5xl">
+          Local Talk. <span class="text-crimson">Big Games.</span>
+        </h1>
+      </div>
+      <p class="max-w-md text-sm font-medium leading-snug text-slate-200">
+        Grassroots hockey, ball, arm wrestling, and NHL &amp; MLB debates with
+        <strong class="text-white">Yog &amp; Tony “The Bone”</strong> — live from the holler.
+      </p>
+    </div>
+
+    <!-- Compact 16:9 Broadcast Theater + High-Contrast Metadata Panel -->
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <!-- 16:9 Player Column with Grassroots Crimson Offset Frame -->
+      <div class="lg:col-span-8">
+        <div
+          class="arena-frame group relative aspect-video w-full overflow-hidden rounded-xl border-2 border-line bg-obsidian"
+          data-theater-stage
+          data-active-id={episode.youtubeId}
+          data-active-title={episode.headline}
+        >
+          <button
+            type="button"
+            class="relative block h-full w-full cursor-pointer text-left"
+            data-theater-play-btn
+            aria-label={`Play broadcast from ${episode.displayDate}: ${episode.headline}`}
+          >
+            <img
+              src={posterUrl}
+              alt={`All Bizzness Sports broadcast thumbnail for ${episode.displayDate}`}
+              width="1280"
+              height="720"
+              fetchpriority="high"
+              loading="eager"
+              decoding="async"
+              data-theater-poster
+              class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian/90 via-obsidian/25 to-transparent"></div>
+
+            <!-- Top-left Broadcast Date Pill -->
+            <div class="absolute left-3.5 top-3.5 flex items-center gap-2 rounded-md border border-crimson bg-obsidian px-3 py-1 shadow-md">
+              <span class="h-2 w-2 rounded-full bg-crimson" aria-hidden="true"></span>
+              <span class="font-mono text-xs font-bold tracking-wider text-white" data-theater-badge-date>
+                {episode.date}
+              </span>
+              <span class="font-mono text-xs font-semibold text-slate-200" data-theater-badge-runtime>
+                · {episode.runtime}
+              </span>
+            </div>
+
+            <!-- Center Play Button -->
+            <span class="absolute inset-0 flex items-center justify-center">
+              <span class="flex h-16 w-16 items-center justify-center rounded-full border-2 border-white/80 bg-crimson text-white shadow-lg transition duration-200 group-hover:scale-110 group-hover:bg-ruby sm:h-20 sm:w-20">
+                <svg class="ml-1 h-8 w-8 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+              </span>
+            </span>
+
+            <!-- Bottom Overlay Prompt -->
+            <div class="absolute inset-x-0 bottom-0 flex items-center justify-between gap-4 p-3.5 sm:p-4">
+              <span class="rounded border border-line bg-obsidian px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-white shadow-md">
+                Click to play · youtube-nocookie.com
+              </span>
+              <span class="hidden rounded bg-crimson px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-white sm:inline-block">
+                Latest Broadcast
+              </span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- High-Contrast Active Broadcast Metadata Panel -->
+      <aside class="arena-panel-accent flex flex-col justify-between rounded-xl p-4 sm:p-5 lg:col-span-4">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 rounded bg-crimson px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-white">
+              Now Loaded
+            </span>
+            <time
+              datetime={episode.date}
+              data-theater-date
+              class="font-mono text-xs font-bold text-white"
+            >
+              {episode.date} · {episode.runtime}
+            </time>
+          </div>
+
+          <h2
+            data-theater-headline
+            class="mt-3 font-display text-2xl font-extrabold uppercase leading-tight text-white sm:text-[26px]"
+          >
+            {episode.headline}
+          </h2>
+
+          <p
+            data-theater-guest
+            class:list={[
+              'mt-1.5 font-mono text-xs font-bold uppercase tracking-wider text-ruby',
+              !episode.guest && 'hidden'
+            ]}
+          >
+            {episode.guest ? `Guest: ${episode.guest}` : ''}
+          </p>
+
+          <p data-theater-summary class="mt-3 text-sm leading-relaxed text-slate-200 line-clamp-5">
+            {episode.summary}
+          </p>
+
+          <div class="mt-3.5 flex flex-wrap gap-1.5" data-theater-tags>
+            {episode.tags.map((tag) => (
+              <span class="rounded border border-line bg-obsidian px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-100">
+                {tag}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div class="mt-5 grid grid-cols-2 gap-2.5 border-t border-line pt-4">
+          <a
+            href={watchUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-theater-yt-link
+            class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-crimson px-3 py-2 font-display text-sm font-bold uppercase tracking-wider text-white transition hover:bg-ruby"
+          >
+            <span>YouTube</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <a
+            href={SHOW_LINKS.spotify}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-line bg-obsidian px-3 py-2 font-display text-sm font-bold uppercase tracking-wider text-white transition hover:border-crimson hover:text-ruby"
+          >
+            <span>Spotify</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>

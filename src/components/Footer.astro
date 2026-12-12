@@ -1,0 +1,121 @@
+---
+import { SHOW_LINKS } from '../data/showData';
+---
+
+<footer class="border-t-2 border-crimson/70 bg-obsidian">
+  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-8 md:grid-cols-12">
+      <!-- Brand Summary -->
+      <div class="md:col-span-5">
+        <div class="flex items-center gap-3">
+          <picture class="shrink-0">
+            <source srcset="/assets/all-bizzness-sports-logo-thumb.avif" type="image/avif" />
+            <source srcset="/assets/all-bizzness-sports-logo-thumb.webp" type="image/webp" />
+            <img
+              src="/assets/all-bizzness-sports-logo-thumb.webp"
+              alt="All Bizzness Sports Podcast Crest"
+              width="44"
+              height="44"
+              loading="lazy"
+              decoding="async"
+              class="h-11 w-11 rounded-lg object-contain"
+            />
+          </picture>
+          <div>
+            <p class="font-display text-2xl font-extrabold uppercase tracking-wide text-white">
+              All Bizzness <span class="text-crimson">Sports</span>
+            </p>
+            <p class="font-mono text-[11px] font-bold uppercase tracking-wider text-ruby">
+              If you don’t play a sport, be one.
+            </p>
+          </div>
+        </div>
+        <p class="mt-3 max-w-sm text-sm leading-relaxed text-slate-200">
+          “Local talk. Big games.” — Yog &amp; Tony “The Bone” broadcasting weekly from the studio in the holler, covering Tweed, Hastings, Quinte, Frankford, Trenton, Lakefield, and Centre Hastings alongside NHL &amp; MLB.
+        </p>
+      </div>
+
+      <!-- Navigation -->
+      <div class="md:col-span-3">
+        <h2 class="font-mono text-xs font-bold uppercase tracking-widest text-slate-300">
+          Network
+        </h2>
+        <ul class="mt-3 space-y-2 text-sm font-medium text-slate-200">
+          <li><a href="#theater" class="hover:text-ruby transition">Broadcast Theater</a></li>
+          <li><a href="#archive" class="hover:text-ruby transition">Date-Indexed Archive</a></li>
+          <li><a href="#segments" class="hover:text-ruby transition">Show Segments</a></li>
+          <li><a href="#hosts" class="hover:text-ruby transition">Yog &amp; The Bone</a></li>
+          <li><a href="#friends" class="hover:text-ruby transition">Friends of the Show</a></li>
+        </ul>
+      </div>
+
+      <!-- Official Channels -->
+      <div class="md:col-span-4">
+        <h2 class="font-mono text-xs font-bold uppercase tracking-widest text-slate-300">
+          Follow @AllBizznessSports
+        </h2>
+        <ul class="mt-3 grid grid-cols-2 gap-2.5 text-sm">
+          <li>
+            <a
+              href={SHOW_LINKS.youtube}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center justify-between rounded-lg border border-line bg-slatepanel px-3 py-2 font-mono text-xs font-bold text-white hover:border-crimson hover:text-ruby transition"
+            >
+              <span>YouTube</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a
+              href={SHOW_LINKS.spotify}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center justify-between rounded-lg border border-line bg-slatepanel px-3 py-2 font-mono text-xs font-bold text-white hover:border-crimson hover:text-ruby transition"
+            >
+              <span>Spotify</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a
+              href={SHOW_LINKS.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center justify-between rounded-lg border border-line bg-slatepanel px-3 py-2 font-mono text-xs font-bold text-white hover:border-crimson hover:text-ruby transition"
+            >
+              <span>Instagram</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </li>
+          <li>
+            <a
+              href={SHOW_LINKS.facebook}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center justify-between rounded-lg border border-line bg-slatepanel px-3 py-2 font-mono text-xs font-bold text-white hover:border-crimson hover:text-ruby transition"
+            >
+              <span>Facebook</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-8 flex flex-col items-start justify-between gap-3 border-t border-line pt-5 font-mono text-xs text-slate-300 sm:flex-row sm:items-center">
+      <p>© 2026 All Bizzness Sports · Tweed, Ontario</p>
+      <p>
+        Built by{' '}
+        <a
+          href={SHOW_LINKS.developer}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-bold text-ruby hover:text-white transition"
+        >
+          Davidson Digital Design ↗
+        </a>
+      </p>
+    </div>
+  </div>
+</footer>

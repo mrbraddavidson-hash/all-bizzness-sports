@@ -1,0 +1,34 @@
+# All Bizzness Sports
+
+> Official site for All Bizzness Sports, a local-first sports podcast covering community sports, regional hockey, and big-league storylines from the Tweed, Hastings, and Quinte area.
+
+## About
+
+- All Bizzness Sports is a sports podcast hosted by Yog and The Bone.
+- The show connects local teams, community sports, and major-league conversation.
+- Local coverage referenced on the site includes Tweed, Hastings, Quinte, Frankford, Trenton, and Centre Hastings.
+
+## Local sports orbit
+
+- Frankford Huskies
+- Trenton Golden Hawks
+- Tweed Hawks
+- Tweed Oil Kings
+- Land O'Lakes Curling Club
+- Centre Hastings Grizzlies
+- Tweed & District Figure Skating
+- Fleming Phoenix
+
+## Official links
+
+- [All Bizzness Sports website](https://allbizznesssports.com/)
+- [About the show](https://allbizznesssports.com/about/)
+- [Contact the show](https://allbizznesssports.com/contact/)
+- [Privacy Policy](https://allbizznesssports.com/privacy/)
+- [Subprocessor disclosure](https://allbizznesssports.com/subprocessors/)
+- [Terms of Use](https://allbizznesssports.com/terms/)
+- [Frequently asked questions](https://allbizznesssports.com/ai/faq.json)
+- [Security contact and policy](https://allbizznesssports.com/.well-known/security.txt)
+- [Facebook](https://www.facebook.com/profile.php?id=61593014556797)
+- [YouTube](https://www.youtube.com/@AllBizznessSports)
+- [Machine-readable site summary](https://allbizznesssports.com/ai/summary.json)

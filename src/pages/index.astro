@@ -1,0 +1,63 @@
+---
+import '../styles/global.css';
+import Navbar from '../components/Navbar.astro';
+import ScoreboardTicker from '../components/ScoreboardTicker.astro';
+import HeroTheater from '../components/HeroTheater.astro';
+import EpisodeArchive from '../components/EpisodeArchive.astro';
+import ShowSegments from '../components/ShowSegments.astro';
+import HostsAndSponsors from '../components/HostsAndSponsors.astro';
+import Footer from '../components/Footer.astro';
+import { BROADCAST_EPISODES, LATEST_EPISODE } from '../data/episodes';
+import { getScoreboardPayload } from './api/scores';
+
+const workerUrl =
+  (import.meta.env.PUBLIC_SCORES_API_URL as string | undefined) ??
+  'https://allbizzness-scores-worker.mrbraddavidson.workers.dev';
+const scoreboard = await getScoreboardPayload(workerUrl);
+---
+
+<!doctype html>
+<html lang="en-CA" data-theme="crimson">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>All Bizzness Sports | Local Talk. Big Games.</title>
+    <meta
+      name="description"
+      content="All Bizzness Sports with Yog & Tony 'The Bone' — live from the studio in the holler. Covering Tweed, Hastings, Quinte, Frankford, Trenton, Lakefield, Centre Hastings, NHL & MLB."
+    />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body id="top" class="min-h-screen bg-obsidian text-white selection:bg-crimson selection:text-white">
+    <a
+      href="#theater"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-crimson focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:text-white"
+    >
+      Skip to broadcast theater
+    </a>
+
+    <Navbar />
+    <ScoreboardTicker
+      initialGames={scoreboard.games}
+      updatedAt={scoreboard.updatedAt}
+      apiUrl={workerUrl ?? '/api/scores'}
+    />
+
+    <main>
+      <HeroTheater episode={LATEST_EPISODE} />
+      <EpisodeArchive episodes={BROADCAST_EPISODES} />
+      <ShowSegments />
+      <HostsAndSponsors />
+    </main>
+
+    <Footer />
+
+    <script src="../scripts/network-client.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+name = "allbizzness-scores-worker"
+main = "src/index.ts"
+compatibility_date = "2026-12-12"
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[[kv_namespaces]]
+binding = "SCORES_KV"
+id = "057e6069e28641109445dcca2f60d634"
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
