@@ -233,6 +233,13 @@ export const FRIENDS_OF_THE_SHOW: LocalPartner[] = [
     logo: '/assets/local-logos/loyalist-lancers-optimized-thumb.webp'
   },
   {
+    name: 'Youth Fishing League (YFL)',
+    area: 'Quinte',
+    league: 'Fishing Friendzy · Youth Angling',
+    logo: '/assets/local-logos/youth-fishing-league.jpg',
+    url: 'https://www.fishingfriendzy.com/?utm_source=allbizznesssports&utm_medium=referral'
+  },
+  {
     name: 'Iron Hive Fitness',
     area: 'Centre Hastings',
     league: 'Strength & Conditioning · Madoc',
