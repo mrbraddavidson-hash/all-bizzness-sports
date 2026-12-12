@@ -71,12 +71,22 @@ const { initialGames, updatedAt, apiUrl } = Astro.props;
           <button
             type="button"
             role="tab"
-            id="score-tab-minor"
-            data-score-filter="MINOR"
+            id="score-tab-madoc-tweed"
+            data-score-filter="MADOC_TWEED"
             aria-selected="false"
             class="shrink-0 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-300 hover:text-white transition"
           >
-            Minor (Madoc / CH · Tweed · Quinte)
+            Madoc &amp; Tweed
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="score-tab-quinte-minor"
+            data-score-filter="QUINTE_MINOR"
+            aria-selected="false"
+            class="shrink-0 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-300 hover:text-white transition"
+          >
+            Quinte Minor
           </button>
           <button
             type="button"

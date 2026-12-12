@@ -122,7 +122,17 @@ function initScoreboardTabs(): void {
     });
 
     rail.querySelectorAll<HTMLElement>('[data-score-card]').forEach((card) => {
-      const matches = filter === 'ALL' || card.dataset.category === filter;
+      const league = card.dataset.league ?? '';
+      let matches = false;
+      if (filter === 'ALL') {
+        matches = true;
+      } else if (filter === 'MADOC_TWEED') {
+        matches = league === 'CHMHA' || league === 'TWEED';
+      } else if (filter === 'QUINTE_MINOR') {
+        matches = league === 'STIRLING' || league === 'CAMPBELL' || league === 'BLVL';
+      } else {
+        matches = card.dataset.category === filter;
+      }
       card.hidden = !matches;
       card.classList.toggle('hidden', !matches);
     });
