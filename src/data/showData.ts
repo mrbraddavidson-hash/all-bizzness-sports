@@ -233,9 +233,9 @@ export const FRIENDS_OF_THE_SHOW: LocalPartner[] = [
     logo: '/assets/local-logos/loyalist-lancers-optimized-thumb.webp'
   },
   {
-    name: 'Youth Fishing League (YFL)',
+    name: 'Fishing Friendzy Foundation',
     area: 'Quinte',
-    league: 'Fishing Friendzy · Youth Angling',
+    league: 'Youth Fishing League (YFL)',
     logo: '/assets/local-logos/youth-fishing-league.jpg',
     url: 'https://www.fishingfriendzy.com/?utm_source=allbizznesssports&utm_medium=referral'
   },
