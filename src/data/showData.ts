@@ -55,7 +55,7 @@ export const SHOW_LINKS = {
   instagram: 'https://www.instagram.com/allbizznesssports',
   facebook: 'https://www.facebook.com/profile.php?id=61593014556797',
   facebookReels: 'https://www.facebook.com/profile.php?id=61593014556797&sk=reels_tab',
-  developer: 'https://davidsondigitaldesign.com'
+  developer: 'https://davidsondigitaldesign.com/?utm_source=allbizznesssports&utm_medium=referral'
 } as const;
 
 export const GRIND_MY_GEARS: GrindGearItem[] = [
@@ -169,7 +169,7 @@ export const SPONSORS: SponsorProfile[] = [
   {
     name: 'Davidson Digital Design',
     tagline: 'Web design, digital production & studio support (Brad Davidson)',
-    url: 'https://davidsondigitaldesign.com',
+    url: 'https://davidsondigitaldesign.com/?utm_source=allbizznesssports&utm_medium=referral',
     category: 'Presenting Digital Partner'
   },
   {
