@@ -8,6 +8,7 @@ export type LeagueCode =
   | 'NBA'
   | 'MLB'
   | 'UFC'
+  | 'WJC'
   | 'PJHL'
   | 'OSHL'
   | 'CHMHA'
@@ -16,7 +17,7 @@ export type LeagueCode =
   | 'CAMPBELL'
   | 'BLVL';
 
-export type CategoryCode = 'MINOR' | 'LOCAL' | 'OHL' | 'NHL' | 'NBA' | 'MLB' | 'MMA';
+export type CategoryCode = 'MINOR' | 'LOCAL' | 'CANADA' | 'OHL' | 'NHL' | 'NBA' | 'MLB' | 'MMA';
 
 export interface NormalizedGame {
   id: string;
@@ -41,6 +42,7 @@ export interface ScoreboardPayload {
     nba: boolean;
     mlb: boolean;
     mma: boolean;
+    hockeyCanada: boolean;
     pjhl: boolean;
     oshl: boolean;
     chmha: boolean;
@@ -96,6 +98,93 @@ interface OhlScorebarGame {
 }
 
 const KV_KEY = 'scores:latest';
+
+const HOCKEY_CANADA_GAMES: NormalizedGame[] = [
+  {
+    id: 'wjc-2027-pre-fin',
+    league: 'WJC',
+    category: 'CANADA',
+    status: 'UPCOMING',
+    statusLabel: 'DEC 18 · 9:30 PM',
+    awayTeam: 'Finland U20',
+    awayScore: '—',
+    homeTeam: 'Canada U20',
+    homeScore: '—',
+    sourceUrl: 'https://www.hockeycanada.ca/en-ca/team-canada/men/junior/2026-27'
+  },
+  {
+    id: 'wjc-2027-pre-swe1',
+    league: 'WJC',
+    category: 'CANADA',
+    status: 'UPCOMING',
+    statusLabel: 'DEC 20 · PRE-T',
+    awayTeam: 'Sweden U20',
+    awayScore: '—',
+    homeTeam: 'Canada U20',
+    homeScore: '—',
+    sourceUrl: 'https://www.hockeycanada.ca/en-ca/team-canada/men/junior/2026-27'
+  },
+  {
+    id: 'wjc-2027-pre-swe2',
+    league: 'WJC',
+    category: 'CANADA',
+    status: 'UPCOMING',
+    statusLabel: 'DEC 22 · PRE-T',
+    awayTeam: 'Sweden U20',
+    awayScore: '—',
+    homeTeam: 'Canada U20',
+    homeScore: '—',
+    sourceUrl: 'https://www.hockeycanada.ca/en-ca/team-canada/men/junior/2026-27'
+  },
+  {
+    id: 'wjc-2027-grp-sui',
+    league: 'WJC',
+    category: 'CANADA',
+    status: 'UPCOMING',
+    statusLabel: 'DEC 26 · 5:30 PM',
+    awayTeam: 'Switzerland',
+    awayScore: '—',
+    homeTeam: 'Canada',
+    homeScore: '—',
+    sourceUrl: 'https://www.hockeycanada.ca/en-ca/team-canada/men/junior/2026-27'
+  },
+  {
+    id: 'wjc-2027-grp-lat',
+    league: 'WJC',
+    category: 'CANADA',
+    status: 'UPCOMING',
+    statusLabel: 'DEC 28 · 5:30 PM',
+    awayTeam: 'Latvia',
+    awayScore: '—',
+    homeTeam: 'Canada',
+    homeScore: '—',
+    sourceUrl: 'https://www.hockeycanada.ca/en-ca/team-canada/men/junior/2026-27'
+  },
+  {
+    id: 'wjc-2027-grp-nor',
+    league: 'WJC',
+    category: 'CANADA',
+    status: 'UPCOMING',
+    statusLabel: 'DEC 29 · 5:30 PM',
+    awayTeam: 'Canada',
+    awayScore: '—',
+    homeTeam: 'Norway',
+    homeScore: '—',
+    sourceUrl: 'https://www.hockeycanada.ca/en-ca/team-canada/men/junior/2026-27'
+  },
+  {
+    id: 'wjc-2027-grp-cze',
+    league: 'WJC',
+    category: 'CANADA',
+    status: 'UPCOMING',
+    statusLabel: 'DEC 31 · 7:00 PM',
+    awayTeam: 'Canada',
+    awayScore: '—',
+    homeTeam: 'Czechia',
+    homeScore: '—',
+    sourceUrl: 'https://www.hockeycanada.ca/en-ca/team-canada/men/junior/2026-27'
+  }
+];
 
 const LOCAL_FALLBACK_GAMES: NormalizedGame[] = [
   {
@@ -645,6 +734,7 @@ async function buildFreshPayload(): Promise<ScoreboardPayload> {
     ...campbellford.games,
     ...belleville.games,
     ...LOCAL_FALLBACK_GAMES,
+    ...HOCKEY_CANADA_GAMES,
     ...ohl.games,
     ...nhl.games,
     ...nba.games,
@@ -662,6 +752,7 @@ async function buildFreshPayload(): Promise<ScoreboardPayload> {
       nba: nba.ok,
       mlb: mlb.ok,
       mma: mma.ok,
+      hockeyCanada: true,
       pjhl: pjhlReachable,
       oshl: oshlReachable,
       chmha: chmha.ok,

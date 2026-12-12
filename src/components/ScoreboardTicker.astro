@@ -7,6 +7,7 @@ export interface ScoreboardGame {
     | 'NBA'
     | 'MLB'
     | 'UFC'
+    | 'WJC'
     | 'PJHL'
     | 'OSHL'
     | 'CHMHA'
@@ -14,7 +15,7 @@ export interface ScoreboardGame {
     | 'STIRLING'
     | 'CAMPBELL'
     | 'BLVL';
-  category: 'MINOR' | 'LOCAL' | 'OHL' | 'NHL' | 'NBA' | 'MLB' | 'MMA';
+  category: 'MINOR' | 'LOCAL' | 'CANADA' | 'OHL' | 'NHL' | 'NBA' | 'MLB' | 'MMA';
   status: 'LIVE' | 'FINAL' | 'UPCOMING';
   statusLabel: string;
   awayTeam: string;
@@ -89,6 +90,16 @@ const { initialGames, updatedAt, apiUrl } = Astro.props;
             class="shrink-0 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-300 hover:text-white transition"
           >
             Local (PJHL · OSHL)
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="score-tab-canada"
+            data-score-filter="CANADA"
+            aria-selected="false"
+            class="shrink-0 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-300 hover:text-white transition"
+          >
+            Hockey Canada
           </button>
           <button
             type="button"
