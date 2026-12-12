@@ -124,6 +124,7 @@ function initScoreboardTabs(): void {
     rail.querySelectorAll<HTMLElement>('[data-score-card]').forEach((card) => {
       const matches = filter === 'ALL' || card.dataset.category === filter;
       card.hidden = !matches;
+      card.classList.toggle('hidden', !matches);
     });
 
     selected.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -162,6 +163,7 @@ function initArchiveSearch(): void {
       const haystack = card.dataset.searchText ?? '';
       const show = !query || haystack.includes(query);
       card.hidden = !show;
+      card.classList.toggle('hidden', !show);
       if (show) visible += 1;
     }
 
@@ -187,7 +189,9 @@ function initAreaFilter(): void {
     });
 
     cards.forEach((card) => {
-      card.hidden = area !== 'All' && card.dataset.area !== area;
+      const shouldHide = area !== 'All' && card.dataset.area !== area;
+      card.hidden = shouldHide;
+      card.classList.toggle('hidden', shouldHide);
     });
   };
 

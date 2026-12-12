@@ -131,6 +131,8 @@ async function fetchWithTimeout(url: string, timeoutMs = 5500): Promise<Response
 function decodeHtml(raw: string): string {
   return raw
     .replace(/&amp;/g, '&')
+    .replace(/&bull;/gi, '·')
+    .replace(/&nbsp;/gi, ' ')
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
     .replace(/&lt;/g, '<')
