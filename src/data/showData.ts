@@ -4,6 +4,8 @@ export interface GrindGearItem {
   host: 'Yog' | 'Tony "The Bone"' | 'Yog & The Bone';
   summary: string;
   youtubeId: string;
+  actionLabel?: string;
+  actionUrl?: string;
 }
 
 export interface QuoteCabinetItem {
@@ -82,7 +84,9 @@ export const GRIND_MY_GEARS: GrindGearItem[] = [
     host: 'Yog & The Bone',
     summary:
       'The spark behind the “December Don” push—honoring decades of grassroots Canadian hockey advocacy, veterans support, and Saturday night culture.',
-    youtubeId: 'v2T5ZdTpyjo'
+    youtubeId: 'v2T5ZdTpyjo',
+    actionLabel: 'Sign Petition ↗',
+    actionUrl: 'https://www.change.org/p/don-cherry-order-of-canada'
   },
   {
     date: '2026-10-25',

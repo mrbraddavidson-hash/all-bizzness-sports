@@ -43,13 +43,25 @@ import { DAD_JOKE_DESK, GRIND_MY_GEARS, QUOTE_CABINET } from '../data/showData';
               <p class="mt-1.5 text-xs leading-relaxed text-slate-200">
                 {item.summary}
               </p>
-              <button
-                type="button"
-                data-jump-video={item.youtubeId}
-                class="mt-3 inline-flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-wider text-ruby hover:text-white transition"
-              >
-                ▶ Watch Broadcast
-              </button>
+              <div class="mt-3 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  data-jump-video={item.youtubeId}
+                  class="inline-flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-wider text-ruby hover:text-white transition"
+                >
+                  ▶ Watch Broadcast
+                </button>
+                {item.actionUrl && item.actionLabel && (
+                  <a
+                    href={item.actionUrl}
+                    target="_blank"
+                    rel="noopener"
+                    class="inline-flex items-center gap-1 rounded bg-crimson px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-white transition hover:bg-ruby"
+                  >
+                    {item.actionLabel}
+                  </a>
+                )}
+              </div>
             </li>
           ))}
         </ul>
