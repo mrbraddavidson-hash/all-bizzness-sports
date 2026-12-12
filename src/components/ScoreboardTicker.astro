@@ -1,8 +1,8 @@
 ---
 export interface ScoreboardGame {
   id: string;
-  league: 'NHL' | 'PJHL' | 'OSHL';
-  category: 'NHL' | 'LOCAL';
+  league: 'NHL' | 'PJHL' | 'OSHL' | 'CHMHA' | 'TWEED';
+  category: 'NHL' | 'LOCAL' | 'MINOR';
   status: 'LIVE' | 'FINAL' | 'UPCOMING';
   statusLabel: string;
   awayTeam: string;
@@ -55,6 +55,16 @@ const { initialGames, updatedAt, apiUrl } = Astro.props;
             class="shrink-0 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-white transition"
           >
             All
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="score-tab-minor"
+            data-score-filter="MINOR"
+            aria-selected="false"
+            class="shrink-0 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-300 hover:text-white transition"
+          >
+            Minor (CHMHA · Tweed)
           </button>
           <button
             type="button"

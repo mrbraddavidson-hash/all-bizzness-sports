@@ -4,8 +4,8 @@ export interface Env {
 
 export interface NormalizedGame {
   id: string;
-  league: 'NHL' | 'PJHL' | 'OSHL';
-  category: 'NHL' | 'LOCAL';
+  league: 'NHL' | 'PJHL' | 'OSHL' | 'CHMHA' | 'TWEED';
+  category: 'NHL' | 'LOCAL' | 'MINOR';
   status: 'LIVE' | 'FINAL' | 'UPCOMING';
   statusLabel: string;
   awayTeam: string;
@@ -23,6 +23,8 @@ export interface ScoreboardPayload {
     nhl: boolean;
     pjhl: boolean;
     oshl: boolean;
+    chmha: boolean;
+    tweed: boolean;
   };
 }
 
@@ -97,13 +99,13 @@ const CORS_HEADERS: Record<string, string> = {
   'Cache-Control': 'public, max-age=60, s-maxage=300, stale-while-revalidate=600'
 };
 
-async function fetchWithTimeout(url: string, timeoutMs = 4500): Promise<Response> {
+async function fetchWithTimeout(url: string, timeoutMs = 5500): Promise<Response> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     return await fetch(url, {
       headers: {
-        Accept: 'application/json, text/html;q=0.8',
+        Accept: 'application/json, text/html;q=0.9',
         'User-Agent': 'AllBizznessSportsScoreboard/1.0 (+https://allbizznesssports.com)'
       },
       signal: controller.signal
@@ -111,6 +113,17 @@ async function fetchWithTimeout(url: string, timeoutMs = 4500): Promise<Response
   } finally {
     clearTimeout(timer);
   }
+}
+
+function decodeHtml(raw: string): string {
+  return raw
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 function normalizeNhlGame(game: NhlApiGame): NormalizedGame {
@@ -165,10 +178,102 @@ async function pullNhlScores(): Promise<{ ok: boolean; games: NormalizedGame[] }
   }
 }
 
+/**
+ * Parses real OMHA MBSportsWeb game blocks from Centre Hastings Minor Hockey
+ * (centrehastingsminorhockeyassociation.ca) and Tweed Minor Hockey (tweedhawks.com).
+ */
+async function pullMbSportsWebGames(
+  siteUrl: string,
+  league: 'CHMHA' | 'TWEED',
+  clubPrefix: string
+): Promise<{ ok: boolean; games: NormalizedGame[] }> {
+  try {
+    const res = await fetchWithTimeout(siteUrl, 6000);
+    if (!res.ok) return { ok: false, games: [] };
+    const html = await res.text();
+
+    const games: NormalizedGame[] = [];
+    const seen = new Set<string>();
+    const blocks = html.split('<div class="event-list-item');
+
+    for (let i = 1; i < blocks.length && games.length < 5; i += 1) {
+      const block = blocks[i];
+      const isHome = /class="tag home game"/i.test(block);
+      const isAway = /class="tag away game"/i.test(block);
+      if (!isHome && !isAway) continue;
+
+      const timeMatch = block.match(/<div class="time-primary">([^<]*)<\/div>/i);
+      const ownerMatch = block.match(/<div class="subject-owner[^>]*>([^<]*)<\/div>/i);
+      const subjMatch = block.match(/<div class="subject-text[^>]*>([^<]*)/i);
+      const scoreMatch = block.match(/<div class="game_score">([^<]*)<\/div>/i);
+      const resMatch = block.match(/<div class="game_result">([^<]*)<\/div>/i);
+
+      const timeText = decodeHtml(timeMatch?.[1] ?? 'SCHED');
+      const ownerRaw = decodeHtml(ownerMatch?.[1] ?? '');
+      const subjRaw = decodeHtml(subjMatch?.[1] ?? '');
+      if (!ownerRaw || !subjRaw) continue;
+
+      const opponent = subjRaw.replace(/^(vs\.?|@)\s+/i, '').trim();
+      if (!opponent) continue;
+
+      const lowerOwner = ownerRaw.toLowerCase();
+      const clubTeam =
+        lowerOwner.includes('tweed') || lowerOwner.includes('grizz') || lowerOwner.includes('centre hastings')
+          ? ownerRaw
+          : `${clubPrefix}${ownerRaw}`;
+
+      const dedupeKey = `${league}:${timeText}:${clubTeam}:${opponent}`;
+      if (seen.has(dedupeKey)) continue;
+      seen.add(dedupeKey);
+
+      const scoreRaw = decodeHtml(scoreMatch?.[1] ?? '');
+      const resultRaw = decodeHtml(resMatch?.[1] ?? '').toUpperCase();
+      const scoreNums = scoreRaw.match(/(\d+)\s*[-–:]\s*(\d+)/);
+
+      let status: NormalizedGame['status'] = 'UPCOMING';
+      let statusLabel = timeText;
+      let awayScore = '—';
+      let homeScore = '—';
+
+      if (scoreNums) {
+        status = 'FINAL';
+        statusLabel = resultRaw ? `FINAL (${resultRaw})` : 'FINAL';
+        // MBSportsWeb lists association team's score first in game_score
+        const clubScore = scoreNums[1];
+        const oppScore = scoreNums[2];
+        if (isHome) {
+          homeScore = clubScore;
+          awayScore = oppScore;
+        } else {
+          awayScore = clubScore;
+          homeScore = oppScore;
+        }
+      }
+
+      games.push({
+        id: `${league.toLowerCase()}-${i}`,
+        league,
+        category: 'MINOR',
+        status,
+        statusLabel,
+        awayTeam: isHome ? opponent : clubTeam,
+        awayScore,
+        homeTeam: isHome ? clubTeam : opponent,
+        homeScore,
+        sourceUrl: siteUrl
+      });
+    }
+
+    return { ok: true, games };
+  } catch (err) {
+    console.log(JSON.stringify({ level: 'warn', source: league, message: String(err) }));
+    return { ok: false, games: [] };
+  }
+}
+
 async function checkRegionalSource(url: string): Promise<boolean> {
   try {
     const res = await fetchWithTimeout(url, 3500);
-    // Cancel body stream immediately to avoid buffering unbounded HTML
     await res.body?.cancel();
     return res.ok;
   } catch {
@@ -177,7 +282,9 @@ async function checkRegionalSource(url: string): Promise<boolean> {
 }
 
 async function buildFreshPayload(): Promise<ScoreboardPayload> {
-  const [nhl, pjhlReachable, oshlReachable] = await Promise.all([
+  const [chmha, tweed, nhl, pjhlReachable, oshlReachable] = await Promise.all([
+    pullMbSportsWebGames('https://centrehastingsminorhockeyassociation.ca', 'CHMHA', 'CH Grizzlies '),
+    pullMbSportsWebGames('https://tweedhawks.com', 'TWEED', 'Tweed Hawks '),
     pullNhlScores(),
     checkRegionalSource('https://thepjhl.ca'),
     checkRegionalSource('https://oshl.ca')
@@ -190,7 +297,12 @@ async function buildFreshPayload(): Promise<ScoreboardPayload> {
     timeZone: 'America/Toronto'
   });
 
-  const games: NormalizedGame[] = [...LOCAL_FALLBACK_GAMES, ...nhl.games];
+  const games: NormalizedGame[] = [
+    ...chmha.games,
+    ...tweed.games,
+    ...LOCAL_FALLBACK_GAMES,
+    ...nhl.games
+  ];
 
   return {
     updatedAt,
@@ -199,7 +311,9 @@ async function buildFreshPayload(): Promise<ScoreboardPayload> {
     sources: {
       nhl: nhl.ok,
       pjhl: pjhlReachable,
-      oshl: oshlReachable
+      oshl: oshlReachable,
+      chmha: chmha.ok,
+      tweed: tweed.ok
     }
   };
 }
@@ -234,12 +348,15 @@ export default {
       });
     }
 
-    const cached = await env.SCORES_KV.get<ScoreboardPayload>(KV_KEY, 'json');
-    if (cached && Array.isArray(cached.games) && cached.games.length > 0) {
-      return new Response(JSON.stringify(cached), {
-        status: 200,
-        headers: CORS_HEADERS
-      });
+    const forceRefresh = url.searchParams.get('refresh') === '1';
+    if (!forceRefresh) {
+      const cached = await env.SCORES_KV.get<ScoreboardPayload>(KV_KEY, 'json');
+      if (cached && Array.isArray(cached.games) && cached.games.length > 0) {
+        return new Response(JSON.stringify(cached), {
+          status: 200,
+          headers: CORS_HEADERS
+        });
+      }
     }
 
     const fresh = await buildFreshPayload();
