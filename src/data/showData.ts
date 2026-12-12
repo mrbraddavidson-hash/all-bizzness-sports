@@ -52,6 +52,7 @@ export const SHOW_LINKS = {
   website: 'https://allbizznesssports.com/',
   youtube: 'https://www.youtube.com/@AllBizznessSports',
   spotify: 'https://open.spotify.com/show/07GLkCZPgQ6n4Tns7TF5y0',
+  applePodcasts: 'https://podcasts.apple.com/ca/podcast/all-bizzness-sports/id6829491829',
   instagram: 'https://www.instagram.com/allbizznesssports',
   facebook: 'https://www.facebook.com/profile.php?id=61593014556797',
   facebookReels: 'https://www.facebook.com/profile.php?id=61593014556797&sk=reels_tab',
