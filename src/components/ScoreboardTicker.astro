@@ -1,7 +1,7 @@
 ---
 export interface ScoreboardGame {
   id: string;
-  league: 'NHL' | 'PJHL' | 'OSHL' | 'CHMHA' | 'TWEED';
+  league: 'NHL' | 'PJHL' | 'OSHL' | 'CHMHA' | 'TWEED' | 'STIRLING' | 'CAMPBELL' | 'BLVL';
   category: 'NHL' | 'LOCAL' | 'MINOR';
   status: 'LIVE' | 'FINAL' | 'UPCOMING';
   statusLabel: string;
@@ -64,7 +64,7 @@ const { initialGames, updatedAt, apiUrl } = Astro.props;
             aria-selected="false"
             class="shrink-0 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-300 hover:text-white transition"
           >
-            Minor (CHMHA · Tweed)
+            Minor (Madoc / CH · Tweed · Quinte)
           </button>
           <button
             type="button"

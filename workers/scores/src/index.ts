@@ -2,9 +2,19 @@ export interface Env {
   SCORES_KV: KVNamespace;
 }
 
+export type LeagueCode =
+  | 'NHL'
+  | 'PJHL'
+  | 'OSHL'
+  | 'CHMHA'
+  | 'TWEED'
+  | 'STIRLING'
+  | 'CAMPBELL'
+  | 'BLVL';
+
 export interface NormalizedGame {
   id: string;
-  league: 'NHL' | 'PJHL' | 'OSHL' | 'CHMHA' | 'TWEED';
+  league: LeagueCode;
   category: 'NHL' | 'LOCAL' | 'MINOR';
   status: 'LIVE' | 'FINAL' | 'UPCOMING';
   statusLabel: string;
@@ -25,6 +35,9 @@ export interface ScoreboardPayload {
     oshl: boolean;
     chmha: boolean;
     tweed: boolean;
+    stirling: boolean;
+    campbellford: boolean;
+    belleville: boolean;
   };
 }
 
@@ -179,13 +192,15 @@ async function pullNhlScores(): Promise<{ ok: boolean; games: NormalizedGame[] }
 }
 
 /**
- * Parses real OMHA MBSportsWeb game blocks from Centre Hastings Minor Hockey
- * (centrehastingsminorhockeyassociation.ca) and Tweed Minor Hockey (tweedhawks.com).
+ * Parses live OMHA MBSportsWeb game blocks across regional associations:
+ * Centre Hastings/Madoc, Tweed, Stirling, Campbellford, and Belleville.
  */
 async function pullMbSportsWebGames(
   siteUrl: string,
-  league: 'CHMHA' | 'TWEED',
-  clubPrefix: string
+  league: 'CHMHA' | 'TWEED' | 'STIRLING' | 'CAMPBELL' | 'BLVL',
+  clubPrefix: string,
+  matchTokens: string[],
+  limit = 3
 ): Promise<{ ok: boolean; games: NormalizedGame[] }> {
   try {
     const res = await fetchWithTimeout(siteUrl, 6000);
@@ -196,7 +211,7 @@ async function pullMbSportsWebGames(
     const seen = new Set<string>();
     const blocks = html.split('<div class="event-list-item');
 
-    for (let i = 1; i < blocks.length && games.length < 5; i += 1) {
+    for (let i = 1; i < blocks.length && games.length < limit; i += 1) {
       const block = blocks[i];
       const isHome = /class="tag home game"/i.test(block);
       const isAway = /class="tag away game"/i.test(block);
@@ -217,10 +232,8 @@ async function pullMbSportsWebGames(
       if (!opponent) continue;
 
       const lowerOwner = ownerRaw.toLowerCase();
-      const clubTeam =
-        lowerOwner.includes('tweed') || lowerOwner.includes('grizz') || lowerOwner.includes('centre hastings')
-          ? ownerRaw
-          : `${clubPrefix}${ownerRaw}`;
+      const hasClubName = matchTokens.some((tok) => lowerOwner.includes(tok));
+      const clubTeam = hasClubName ? ownerRaw : `${clubPrefix}${ownerRaw}`;
 
       const dedupeKey = `${league}:${timeText}:${clubTeam}:${opponent}`;
       if (seen.has(dedupeKey)) continue;
@@ -238,7 +251,6 @@ async function pullMbSportsWebGames(
       if (scoreNums) {
         status = 'FINAL';
         statusLabel = resultRaw ? `FINAL (${resultRaw})` : 'FINAL';
-        // MBSportsWeb lists association team's score first in game_score
         const clubScore = scoreNums[1];
         const oppScore = scoreNums[2];
         if (isHome) {
@@ -282,13 +294,41 @@ async function checkRegionalSource(url: string): Promise<boolean> {
 }
 
 async function buildFreshPayload(): Promise<ScoreboardPayload> {
-  const [chmha, tweed, nhl, pjhlReachable, oshlReachable] = await Promise.all([
-    pullMbSportsWebGames('https://centrehastingsminorhockeyassociation.ca', 'CHMHA', 'CH Grizzlies '),
-    pullMbSportsWebGames('https://tweedhawks.com', 'TWEED', 'Tweed Hawks '),
-    pullNhlScores(),
-    checkRegionalSource('https://thepjhl.ca'),
-    checkRegionalSource('https://oshl.ca')
-  ]);
+  const [chmha, tweed, stirling, campbellford, belleville, nhl, pjhlReachable, oshlReachable] =
+    await Promise.all([
+      pullMbSportsWebGames(
+        'https://centrehastingsminorhockeyassociation.ca',
+        'CHMHA',
+        'CH Grizzlies ',
+        ['grizz', 'centre hastings', 'madoc'],
+        3
+      ),
+      pullMbSportsWebGames('https://tweedhawks.com', 'TWEED', 'Tweed Hawks ', ['tweed', 'hawk'], 3),
+      pullMbSportsWebGames(
+        'https://stirlingblues.ca',
+        'STIRLING',
+        'Stirling Blues ',
+        ['stirling', 'blues'],
+        3
+      ),
+      pullMbSportsWebGames(
+        'https://campbellfordcolts.com',
+        'CAMPBELL',
+        'Campbellford ',
+        ['campbellford', 'colts'],
+        3
+      ),
+      pullMbSportsWebGames(
+        'https://bellevilleminorhockey.ca',
+        'BLVL',
+        'Belleville ',
+        ['belleville', 'bulls'],
+        3
+      ),
+      pullNhlScores(),
+      checkRegionalSource('https://thepjhl.ca'),
+      checkRegionalSource('https://oshl.ca')
+    ]);
 
   const now = new Date();
   const updatedAt = now.toLocaleTimeString('en-CA', {
@@ -300,6 +340,9 @@ async function buildFreshPayload(): Promise<ScoreboardPayload> {
   const games: NormalizedGame[] = [
     ...chmha.games,
     ...tweed.games,
+    ...stirling.games,
+    ...campbellford.games,
+    ...belleville.games,
     ...LOCAL_FALLBACK_GAMES,
     ...nhl.games
   ];
@@ -313,7 +356,10 @@ async function buildFreshPayload(): Promise<ScoreboardPayload> {
       pjhl: pjhlReachable,
       oshl: oshlReachable,
       chmha: chmha.ok,
-      tweed: tweed.ok
+      tweed: tweed.ok,
+      stirling: stirling.ok,
+      campbellford: campbellford.ok,
+      belleville: belleville.ok
     }
   };
 }
