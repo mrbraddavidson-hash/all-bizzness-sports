@@ -233,6 +233,13 @@ export const FRIENDS_OF_THE_SHOW: LocalPartner[] = [
     logo: '/assets/local-logos/loyalist-lancers-optimized-thumb.webp'
   },
   {
+    name: 'Iron Hive Fitness',
+    area: 'Centre Hastings',
+    league: 'Strength & Conditioning · Madoc',
+    logo: '/assets/local-logos/iron-hive-fitness.jpg',
+    url: 'https://www.ironhivefitness.com/?utm_source=allbizznesssports&utm_medium=referral'
+  },
+  {
     name: 'Arm Fight Club',
     area: 'Quinte',
     league: 'Competitive Arm Wrestling',
