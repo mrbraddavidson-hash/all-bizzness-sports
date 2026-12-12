@@ -7,6 +7,7 @@ export type LeagueCode =
   | 'OHL'
   | 'NBA'
   | 'MLB'
+  | 'UFC'
   | 'PJHL'
   | 'OSHL'
   | 'CHMHA'
@@ -15,7 +16,7 @@ export type LeagueCode =
   | 'CAMPBELL'
   | 'BLVL';
 
-export type CategoryCode = 'MINOR' | 'LOCAL' | 'OHL' | 'NHL' | 'NBA' | 'MLB';
+export type CategoryCode = 'MINOR' | 'LOCAL' | 'OHL' | 'NHL' | 'NBA' | 'MLB' | 'MMA';
 
 export interface NormalizedGame {
   id: string;
@@ -39,6 +40,7 @@ export interface ScoreboardPayload {
     ohl: boolean;
     nba: boolean;
     mlb: boolean;
+    mma: boolean;
     pjhl: boolean;
     oshl: boolean;
     chmha: boolean;
@@ -383,6 +385,97 @@ async function pullEspnScores(
   }
 }
 
+interface EspnMmaEvent {
+  id?: string;
+  name?: string;
+  competitions?: Array<{
+    id?: string;
+    date?: string;
+    competitors?: Array<{
+      winner?: boolean;
+      athlete?: { shortName?: string; displayName?: string };
+    }>;
+    status?: {
+      type?: {
+        state?: 'pre' | 'in' | 'post';
+        shortDetail?: string;
+        completed?: boolean;
+      };
+    };
+  }>;
+}
+
+async function pullMmaScores(): Promise<{ ok: boolean; games: NormalizedGame[] }> {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5500);
+    let res: Response;
+    try {
+      res = await fetch('https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard', {
+        headers: { Accept: 'application/json' },
+        signal: controller.signal
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+    if (!res.ok) return { ok: false, games: [] };
+    const data = (await res.json()) as { events?: EspnMmaEvent[] };
+    const event = data.events?.[0];
+    if (!event || !Array.isArray(event.competitions)) {
+      return { ok: true, games: [] };
+    }
+
+    // Main event is last in ESPN's array; reverse so Main & Co-Main appear first
+    const bouts = [...event.competitions].reverse();
+    const games: NormalizedGame[] = [];
+
+    for (const bout of bouts) {
+      if (games.length >= 8) break;
+      const f1 = bout.competitors?.[0];
+      const f2 = bout.competitors?.[1];
+      if (!f1 || !f2) continue;
+
+      const state = bout.status?.type?.state ?? 'pre';
+      const isLive = state === 'in';
+      const isFinal = state === 'post' || Boolean(bout.status?.type?.completed);
+
+      let status: NormalizedGame['status'] = 'UPCOMING';
+      let statusLabel = bout.status?.type?.shortDetail ?? 'MAIN CARD';
+
+      if (isLive) {
+        status = 'LIVE';
+      } else if (isFinal) {
+        status = 'FINAL';
+        statusLabel = 'FINAL';
+      } else if (bout.date) {
+        statusLabel = new Date(bout.date).toLocaleTimeString('en-CA', {
+          hour: 'numeric',
+          minute: '2-digit',
+          timeZone: 'America/Toronto'
+        });
+      }
+
+      games.push({
+        id: `ufc-${bout.id ?? games.length}`,
+        league: 'UFC',
+        category: 'MMA',
+        status,
+        statusLabel: decodeHtml(statusLabel),
+        awayTeam: f1.athlete?.shortName ?? f1.athlete?.displayName ?? 'Fighter 1',
+        awayScore: isFinal ? (f1.winner ? 'W' : 'L') : '—',
+        homeTeam: f2.athlete?.shortName ?? f2.athlete?.displayName ?? 'Fighter 2',
+        homeScore: isFinal ? (f2.winner ? 'W' : 'L') : '—',
+        sourceUrl: 'https://www.espn.com/mma/'
+      });
+    }
+
+    return { ok: true, games };
+  } catch (err) {
+    console.log(JSON.stringify({ level: 'warn', source: 'mma', message: String(err) }));
+    return { ok: false, games: [] };
+  }
+}
+
 /**
  * Parses live OMHA MBSportsWeb game blocks across regional associations:
  * Centre Hastings/Madoc, Tweed, Stirling, Campbellford, and Belleville.
@@ -496,6 +589,7 @@ async function buildFreshPayload(): Promise<ScoreboardPayload> {
     nhl,
     nba,
     mlb,
+    mma,
     pjhlReachable,
     oshlReachable
   ] = await Promise.all([
@@ -532,6 +626,7 @@ async function buildFreshPayload(): Promise<ScoreboardPayload> {
     pullNhlScores(),
     pullEspnScores('basketball/nba', 'NBA', 'TOR'),
     pullEspnScores('baseball/mlb', 'MLB', 'TOR'),
+    pullMmaScores(),
     checkRegionalSource('https://thepjhl.ca'),
     checkRegionalSource('https://oshl.ca')
   ]);
@@ -553,7 +648,8 @@ async function buildFreshPayload(): Promise<ScoreboardPayload> {
     ...ohl.games,
     ...nhl.games,
     ...nba.games,
-    ...mlb.games
+    ...mlb.games,
+    ...mma.games
   ];
 
   return {
@@ -565,6 +661,7 @@ async function buildFreshPayload(): Promise<ScoreboardPayload> {
       ohl: ohl.ok,
       nba: nba.ok,
       mlb: mlb.ok,
+      mma: mma.ok,
       pjhl: pjhlReachable,
       oshl: oshlReachable,
       chmha: chmha.ok,
