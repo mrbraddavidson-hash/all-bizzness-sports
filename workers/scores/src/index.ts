@@ -4,6 +4,9 @@ export interface Env {
 
 export type LeagueCode =
   | 'NHL'
+  | 'OHL'
+  | 'NBA'
+  | 'MLB'
   | 'PJHL'
   | 'OSHL'
   | 'CHMHA'
@@ -12,10 +15,12 @@ export type LeagueCode =
   | 'CAMPBELL'
   | 'BLVL';
 
+export type CategoryCode = 'MINOR' | 'LOCAL' | 'OHL' | 'NHL' | 'NBA' | 'MLB';
+
 export interface NormalizedGame {
   id: string;
   league: LeagueCode;
-  category: 'NHL' | 'LOCAL' | 'MINOR';
+  category: CategoryCode;
   status: 'LIVE' | 'FINAL' | 'UPCOMING';
   statusLabel: string;
   awayTeam: string;
@@ -31,6 +36,9 @@ export interface ScoreboardPayload {
   games: NormalizedGame[];
   sources: {
     nhl: boolean;
+    ohl: boolean;
+    nba: boolean;
+    mlb: boolean;
     pjhl: boolean;
     oshl: boolean;
     chmha: boolean;
@@ -49,6 +57,40 @@ interface NhlApiGame {
   clock?: { timeRemaining?: string; inIntermission?: boolean };
   awayTeam?: { abbrev?: string; score?: number };
   homeTeam?: { abbrev?: string; score?: number };
+}
+
+interface EspnEvent {
+  id?: string;
+  date?: string;
+  competitions?: Array<{
+    competitors?: Array<{
+      homeAway?: 'home' | 'away';
+      score?: string;
+      team?: { abbreviation?: string; shortDisplayName?: string };
+    }>;
+    status?: {
+      type?: {
+        state?: 'pre' | 'in' | 'post';
+        shortDetail?: string;
+        completed?: boolean;
+      };
+    };
+  }>;
+}
+
+interface OhlScorebarGame {
+  ID?: string;
+  VisitorCode?: string;
+  VisitorNickname?: string;
+  VisitorGoals?: string;
+  HomeCode?: string;
+  HomeNickname?: string;
+  HomeGoals?: string;
+  GameStatus?: string;
+  GameStatusString?: string;
+  GameStatusStringLong?: string;
+  ScheduledTime?: string;
+  GameDateISO8601?: string;
 }
 
 const KV_KEY = 'scores:latest';
@@ -185,10 +227,158 @@ async function pullNhlScores(): Promise<{ ok: boolean; games: NormalizedGame[] }
     const res = await fetchWithTimeout('https://api-web.nhle.com/v1/score/now');
     if (!res.ok) return { ok: false, games: [] };
     const data = (await res.json()) as { games?: NhlApiGame[] };
-    const games = (data.games ?? []).slice(0, 10).map(normalizeNhlGame);
+    const games = (data.games ?? []).slice(0, 8).map(normalizeNhlGame);
     return { ok: true, games };
   } catch (err) {
     console.log(JSON.stringify({ level: 'warn', source: 'nhl', message: String(err) }));
+    return { ok: false, games: [] };
+  }
+}
+
+async function pullOhlScores(): Promise<{ ok: boolean; games: NormalizedGame[] }> {
+  try {
+    const url =
+      'https://lscluster.hockeytech.com/feed/?feed=modulekit&view=scorebar&client_code=ohl&key=2976319eb44abe94&fmt=json&numberofdaysahead=2&numberofdaysback=1';
+    const res = await fetchWithTimeout(url, 5500);
+    if (!res.ok) return { ok: false, games: [] };
+    const data = (await res.json()) as { SiteKit?: { Scorebar?: OhlScorebarGame[] } };
+    const raw = data.SiteKit?.Scorebar ?? [];
+
+    // Prioritize regional East Division teams (Kingston, Peterborough, Oshawa, Ottawa) + live games
+    const priorityCodes = new Set(['KGN', 'PBO', 'OSH', 'OTT', 'BAR', 'NB']);
+    const sorted = [...raw].sort((a, b) => {
+      const aLive = a.GameStatus === '2' ? 2 : 0;
+      const bLive = b.GameStatus === '2' ? 2 : 0;
+      const aPri =
+        priorityCodes.has(a.VisitorCode ?? '') || priorityCodes.has(a.HomeCode ?? '') ? 1 : 0;
+      const bPri =
+        priorityCodes.has(b.VisitorCode ?? '') || priorityCodes.has(b.HomeCode ?? '') ? 1 : 0;
+      return bLive + bPri - (aLive + aPri);
+    });
+
+    const games: NormalizedGame[] = sorted.slice(0, 8).map((g, idx) => {
+      const statusCode = g.GameStatus ?? '1';
+      const isLive = statusCode === '2';
+      const isFinal = statusCode === '4' || /final/i.test(g.GameStatusString ?? '');
+
+      let status: NormalizedGame['status'] = 'UPCOMING';
+      let statusLabel = decodeHtml(g.GameStatusString ?? 'SCHED');
+
+      if (isLive) {
+        status = 'LIVE';
+        statusLabel = decodeHtml(g.GameStatusString || 'LIVE');
+      } else if (isFinal) {
+        status = 'FINAL';
+        statusLabel = decodeHtml(g.GameStatusString || 'FINAL').toUpperCase();
+      } else if (g.GameDateISO8601) {
+        statusLabel = new Date(g.GameDateISO8601).toLocaleTimeString('en-CA', {
+          hour: 'numeric',
+          minute: '2-digit',
+          timeZone: 'America/Toronto'
+        });
+      }
+
+      return {
+        id: `ohl-${g.ID ?? idx}`,
+        league: 'OHL',
+        category: 'OHL',
+        status,
+        statusLabel,
+        awayTeam: g.VisitorCode ?? g.VisitorNickname ?? 'AWAY',
+        awayScore: isLive || isFinal ? String(g.VisitorGoals ?? '0') : '—',
+        homeTeam: g.HomeCode ?? g.HomeNickname ?? 'HOME',
+        homeScore: isLive || isFinal ? String(g.HomeGoals ?? '0') : '—',
+        sourceUrl: 'https://chl.ca/ohl/schedule/'
+      };
+    });
+
+    return { ok: true, games };
+  } catch (err) {
+    console.log(JSON.stringify({ level: 'warn', source: 'ohl', message: String(err) }));
+    return { ok: false, games: [] };
+  }
+}
+
+async function pullEspnScores(
+  sport: 'basketball/nba' | 'baseball/mlb',
+  league: 'NBA' | 'MLB',
+  priorityTeam: string
+): Promise<{ ok: boolean; games: NormalizedGame[] }> {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5500);
+    let res: Response;
+    try {
+      res = await fetch(
+        `https://site.api.espn.com/apis/site/v2/sports/${sport}/scoreboard`,
+        {
+          headers: { Accept: 'application/json' },
+          signal: controller.signal
+        }
+      );
+    } finally {
+      clearTimeout(timer);
+    }
+    if (!res.ok) return { ok: false, games: [] };
+    const data = (await res.json()) as { events?: EspnEvent[] };
+    const events = data.events ?? [];
+
+    const normalized: NormalizedGame[] = [];
+    for (const event of events) {
+      const comp = event.competitions?.[0];
+      if (!comp) continue;
+      const away = comp.competitors?.find((c) => c.homeAway === 'away');
+      const home = comp.competitors?.find((c) => c.homeAway === 'home');
+      if (!away || !home) continue;
+
+      const state = comp.status?.type?.state ?? 'pre';
+      const isLive = state === 'in';
+      const isFinal = state === 'post' || Boolean(comp.status?.type?.completed);
+
+      let status: NormalizedGame['status'] = 'UPCOMING';
+      let statusLabel = comp.status?.type?.shortDetail ?? 'SCHED';
+
+      if (isLive) {
+        status = 'LIVE';
+      } else if (isFinal) {
+        status = 'FINAL';
+        statusLabel = 'FINAL';
+      } else if (event.date) {
+        statusLabel = new Date(event.date).toLocaleTimeString('en-CA', {
+          hour: 'numeric',
+          minute: '2-digit',
+          timeZone: 'America/Toronto'
+        });
+      }
+
+      normalized.push({
+        id: `${league.toLowerCase()}-${event.id ?? normalized.length}`,
+        league,
+        category: league,
+        status,
+        statusLabel: decodeHtml(statusLabel),
+        awayTeam: away.team?.abbreviation ?? away.team?.shortDisplayName ?? 'AWAY',
+        awayScore: isLive || isFinal ? String(away.score ?? '0') : '—',
+        homeTeam: home.team?.abbreviation ?? home.team?.shortDisplayName ?? 'HOME',
+        homeScore: isLive || isFinal ? String(home.score ?? '0') : '—',
+        sourceUrl: league === 'NBA' ? 'https://www.nba.com/games' : 'https://www.mlb.com/scores'
+      });
+    }
+
+    // Prioritize Toronto Raptors (TOR) / Toronto Blue Jays (TOR) + live games
+    normalized.sort((a, b) => {
+      const aScore =
+        (a.status === 'LIVE' ? 2 : 0) +
+        (a.awayTeam === priorityTeam || a.homeTeam === priorityTeam ? 1 : 0);
+      const bScore =
+        (b.status === 'LIVE' ? 2 : 0) +
+        (b.awayTeam === priorityTeam || b.homeTeam === priorityTeam ? 1 : 0);
+      return bScore - aScore;
+    });
+
+    return { ok: true, games: normalized.slice(0, 8) };
+  } catch (err) {
+    console.log(JSON.stringify({ level: 'warn', source: league, message: String(err) }));
     return { ok: false, games: [] };
   }
 }
@@ -296,41 +486,55 @@ async function checkRegionalSource(url: string): Promise<boolean> {
 }
 
 async function buildFreshPayload(): Promise<ScoreboardPayload> {
-  const [chmha, tweed, stirling, campbellford, belleville, nhl, pjhlReachable, oshlReachable] =
-    await Promise.all([
-      pullMbSportsWebGames(
-        'https://centrehastingsminorhockeyassociation.ca',
-        'CHMHA',
-        'CH Grizzlies ',
-        ['grizz', 'centre hastings', 'madoc'],
-        3
-      ),
-      pullMbSportsWebGames('https://tweedhawks.com', 'TWEED', 'Tweed Hawks ', ['tweed', 'hawk'], 3),
-      pullMbSportsWebGames(
-        'https://stirlingblues.ca',
-        'STIRLING',
-        'Stirling Blues ',
-        ['stirling', 'blues'],
-        3
-      ),
-      pullMbSportsWebGames(
-        'https://campbellfordcolts.com',
-        'CAMPBELL',
-        'Campbellford ',
-        ['campbellford', 'colts'],
-        3
-      ),
-      pullMbSportsWebGames(
-        'https://bellevilleminorhockey.ca',
-        'BLVL',
-        'Belleville ',
-        ['belleville', 'bulls'],
-        3
-      ),
-      pullNhlScores(),
-      checkRegionalSource('https://thepjhl.ca'),
-      checkRegionalSource('https://oshl.ca')
-    ]);
+  const [
+    chmha,
+    tweed,
+    stirling,
+    campbellford,
+    belleville,
+    ohl,
+    nhl,
+    nba,
+    mlb,
+    pjhlReachable,
+    oshlReachable
+  ] = await Promise.all([
+    pullMbSportsWebGames(
+      'https://centrehastingsminorhockeyassociation.ca',
+      'CHMHA',
+      'CH Grizzlies ',
+      ['grizz', 'centre hastings', 'madoc'],
+      3
+    ),
+    pullMbSportsWebGames('https://tweedhawks.com', 'TWEED', 'Tweed Hawks ', ['tweed', 'hawk'], 3),
+    pullMbSportsWebGames(
+      'https://stirlingblues.ca',
+      'STIRLING',
+      'Stirling Blues ',
+      ['stirling', 'blues'],
+      3
+    ),
+    pullMbSportsWebGames(
+      'https://campbellfordcolts.com',
+      'CAMPBELL',
+      'Campbellford ',
+      ['campbellford', 'colts'],
+      3
+    ),
+    pullMbSportsWebGames(
+      'https://bellevilleminorhockey.ca',
+      'BLVL',
+      'Belleville ',
+      ['belleville', 'bulls'],
+      3
+    ),
+    pullOhlScores(),
+    pullNhlScores(),
+    pullEspnScores('basketball/nba', 'NBA', 'TOR'),
+    pullEspnScores('baseball/mlb', 'MLB', 'TOR'),
+    checkRegionalSource('https://thepjhl.ca'),
+    checkRegionalSource('https://oshl.ca')
+  ]);
 
   const now = new Date();
   const updatedAt = now.toLocaleTimeString('en-CA', {
@@ -346,7 +550,10 @@ async function buildFreshPayload(): Promise<ScoreboardPayload> {
     ...campbellford.games,
     ...belleville.games,
     ...LOCAL_FALLBACK_GAMES,
-    ...nhl.games
+    ...ohl.games,
+    ...nhl.games,
+    ...nba.games,
+    ...mlb.games
   ];
 
   return {
@@ -355,6 +562,9 @@ async function buildFreshPayload(): Promise<ScoreboardPayload> {
     games,
     sources: {
       nhl: nhl.ok,
+      ohl: ohl.ok,
+      nba: nba.ok,
+      mlb: mlb.ok,
       pjhl: pjhlReachable,
       oshl: oshlReachable,
       chmha: chmha.ok,

@@ -1,8 +1,19 @@
 ---
 export interface ScoreboardGame {
   id: string;
-  league: 'NHL' | 'PJHL' | 'OSHL' | 'CHMHA' | 'TWEED' | 'STIRLING' | 'CAMPBELL' | 'BLVL';
-  category: 'NHL' | 'LOCAL' | 'MINOR';
+  league:
+    | 'NHL'
+    | 'OHL'
+    | 'NBA'
+    | 'MLB'
+    | 'PJHL'
+    | 'OSHL'
+    | 'CHMHA'
+    | 'TWEED'
+    | 'STIRLING'
+    | 'CAMPBELL'
+    | 'BLVL';
+  category: 'MINOR' | 'LOCAL' | 'OHL' | 'NHL' | 'NBA' | 'MLB';
   status: 'LIVE' | 'FINAL' | 'UPCOMING';
   statusLabel: string;
   awayTeam: string;
@@ -79,12 +90,42 @@ const { initialGames, updatedAt, apiUrl } = Astro.props;
           <button
             type="button"
             role="tab"
+            id="score-tab-ohl"
+            data-score-filter="OHL"
+            aria-selected="false"
+            class="shrink-0 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-300 hover:text-white transition"
+          >
+            OHL
+          </button>
+          <button
+            type="button"
+            role="tab"
             id="score-tab-nhl"
             data-score-filter="NHL"
             aria-selected="false"
             class="shrink-0 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-300 hover:text-white transition"
           >
             NHL
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="score-tab-nba"
+            data-score-filter="NBA"
+            aria-selected="false"
+            class="shrink-0 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-300 hover:text-white transition"
+          >
+            NBA
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="score-tab-mlb"
+            data-score-filter="MLB"
+            aria-selected="false"
+            class="shrink-0 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-300 hover:text-white transition"
+          >
+            MLB
           </button>
         </div>
       </div>
