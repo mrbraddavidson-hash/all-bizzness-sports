@@ -41,22 +41,14 @@ const { initialGames, updatedAt, apiUrl } = Astro.props;
 >
   <div class="mx-auto max-w-7xl px-4 py-2 sm:px-6 lg:px-8">
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <!-- Compact Ticker Header + Accessible Filter Tabs -->
-      <div class="flex flex-wrap items-center gap-3">
-        <div class="inline-flex items-center gap-1.5 rounded bg-crimson px-2 py-0.5">
-          <span class="h-1.5 w-1.5 rounded-full bg-white animate-pulse" aria-hidden="true"></span>
-          <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-white">
-            Scoreboard
-          </span>
-        </div>
-
-        <div
-          class="flex items-center gap-1 overflow-x-auto no-scrollbar"
-          role="tablist"
-          focusgroup="tablist nomemory"
-          aria-label="Filter scoreboard by league"
-          data-score-tablist
-        >
+      <!-- Accessible Filter Tabs -->
+      <div
+        class="flex items-center gap-1 overflow-x-auto no-scrollbar"
+        role="tablist"
+        focusgroup="tablist nomemory"
+        aria-label="Filter scoreboard by league"
+        data-score-tablist
+      >
           <button
             type="button"
             role="tab"
@@ -148,7 +140,6 @@ const { initialGames, updatedAt, apiUrl } = Astro.props;
           >
             MMA
           </button>
-        </div>
       </div>
 
       <div class="font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-300">
