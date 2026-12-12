@@ -233,6 +233,19 @@ export const FRIENDS_OF_THE_SHOW: LocalPartner[] = [
     logo: '/assets/local-logos/loyalist-lancers-optimized-thumb.webp'
   },
   {
+    name: 'Arm Fight Club',
+    area: 'Quinte',
+    league: 'Competitive Arm Wrestling',
+    logo: '/assets/local-logos/arm-fight-club.jpg',
+    url: 'https://armfightclub.com/?utm_source=allbizznesssports&utm_medium=referral'
+  },
+  {
+    name: 'Belleville Armwrestling Club',
+    area: 'Quinte',
+    league: 'Est. 1995 · Competitive Arm Wrestling',
+    logo: '/assets/local-logos/belleville-armwrestling-club.jpg'
+  },
+  {
     name: 'Pinnacle Boxing',
     area: 'Hastings',
     league: 'Amateur & Competitive Boxing',

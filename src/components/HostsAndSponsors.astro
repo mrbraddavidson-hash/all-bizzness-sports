@@ -155,12 +155,30 @@ import { COVERAGE_AREAS, FRIENDS_OF_THE_SHOW, HOSTS, SPONSORS } from '../data/sh
                 class="h-full w-full object-contain"
               />
             </div>
-            <div class="min-w-0">
-              <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-ruby">
-                {partner.area}
-              </span>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-ruby">
+                  {partner.area}
+                </span>
+                {partner.url && (
+                  <a
+                    href={partner.url}
+                    target="_blank"
+                    rel="noopener"
+                    class="shrink-0 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-200 hover:text-ruby transition"
+                  >
+                    Visit ↗
+                  </a>
+                )}
+              </div>
               <h4 class="truncate font-display text-lg font-extrabold uppercase text-white">
-                {partner.name}
+                {partner.url ? (
+                  <a href={partner.url} target="_blank" rel="noopener" class="hover:text-ruby transition">
+                    {partner.name}
+                  </a>
+                ) : (
+                  partner.name
+                )}
               </h4>
               <p class="truncate font-mono text-[11px] font-medium text-slate-300">
                 {partner.league}
