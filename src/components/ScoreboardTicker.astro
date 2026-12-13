@@ -4,6 +4,7 @@ export interface ScoreboardGame {
   league:
     | 'NHL'
     | 'OHL'
+    | 'NFL'
     | 'NBA'
     | 'MLB'
     | 'UFC'
@@ -15,7 +16,7 @@ export interface ScoreboardGame {
     | 'STIRLING'
     | 'CAMPBELL'
     | 'BLVL';
-  category: 'MINOR' | 'LOCAL' | 'CANADA' | 'OHL' | 'NHL' | 'NBA' | 'MLB' | 'MMA';
+  category: 'MINOR' | 'LOCAL' | 'CANADA' | 'OHL' | 'NHL' | 'NFL' | 'NBA' | 'MLB' | 'MMA';
   status: 'LIVE' | 'FINAL' | 'UPCOMING';
   statusLabel: string;
   awayTeam: string;
@@ -120,6 +121,16 @@ const { initialGames, updatedAt, apiUrl } = Astro.props;
             class="shrink-0 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-300 hover:text-white transition"
           >
             NHL
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="score-tab-nfl"
+            data-score-filter="NFL"
+            aria-selected="false"
+            class="shrink-0 px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-300 hover:text-white transition"
+          >
+            NFL
           </button>
           <button
             type="button"

@@ -85,7 +85,7 @@ export const GRIND_MY_GEARS: GrindGearItem[] = [
     summary:
       'The spark behind the “December Don” push—honoring decades of grassroots Canadian hockey advocacy, veterans support, and Saturday night culture.',
     youtubeId: 'v2T5ZdTpyjo',
-    actionLabel: 'Nominate Don ↗',
+    actionLabel: 'Nominate Don',
     actionUrl: 'https://www.gg.ca/en/honours/canadian-honours/order-canada/nominate-someone'
   },
   {

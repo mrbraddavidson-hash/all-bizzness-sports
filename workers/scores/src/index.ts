@@ -5,6 +5,7 @@ export interface Env {
 export type LeagueCode =
   | 'NHL'
   | 'OHL'
+  | 'NFL'
   | 'NBA'
   | 'MLB'
   | 'UFC'
@@ -17,7 +18,7 @@ export type LeagueCode =
   | 'CAMPBELL'
   | 'BLVL';
 
-export type CategoryCode = 'MINOR' | 'LOCAL' | 'CANADA' | 'OHL' | 'NHL' | 'NBA' | 'MLB' | 'MMA';
+export type CategoryCode = 'MINOR' | 'LOCAL' | 'CANADA' | 'OHL' | 'NHL' | 'NFL' | 'NBA' | 'MLB' | 'MMA';
 
 export interface NormalizedGame {
   id: string;
@@ -39,6 +40,7 @@ export interface ScoreboardPayload {
   sources: {
     nhl: boolean;
     ohl: boolean;
+    nfl: boolean;
     nba: boolean;
     mlb: boolean;
     mma: boolean;
@@ -391,9 +393,10 @@ async function pullOhlScores(): Promise<{ ok: boolean; games: NormalizedGame[] }
 }
 
 async function pullEspnScores(
-  sport: 'basketball/nba' | 'baseball/mlb',
-  league: 'NBA' | 'MLB',
-  priorityTeam: string
+  sport: 'football/nfl' | 'basketball/nba' | 'baseball/mlb',
+  league: 'NFL' | 'NBA' | 'MLB',
+  priorityTeam: string,
+  limit = 8
 ): Promise<{ ok: boolean; games: NormalizedGame[] }> {
   try {
     const controller = new AbortController();
@@ -452,11 +455,16 @@ async function pullEspnScores(
         awayScore: isLive || isFinal ? String(away.score ?? '0') : '—',
         homeTeam: home.team?.abbreviation ?? home.team?.shortDisplayName ?? 'HOME',
         homeScore: isLive || isFinal ? String(home.score ?? '0') : '—',
-        sourceUrl: league === 'NBA' ? 'https://www.nba.com/games' : 'https://www.mlb.com/scores'
+        sourceUrl:
+          league === 'NFL'
+            ? 'https://www.nfl.com/scores/'
+            : league === 'NBA'
+              ? 'https://www.nba.com/games'
+              : 'https://www.mlb.com/scores'
       });
     }
 
-    // Prioritize Toronto Raptors (TOR) / Toronto Blue Jays (TOR) + live games
+    // Prioritize Buffalo Bills (BUF) / Toronto Raptors (TOR) / Toronto Blue Jays (TOR) + live games
     normalized.sort((a, b) => {
       const aScore =
         (a.status === 'LIVE' ? 2 : 0) +
@@ -467,7 +475,7 @@ async function pullEspnScores(
       return bScore - aScore;
     });
 
-    return { ok: true, games: normalized.slice(0, 8) };
+    return { ok: true, games: normalized.slice(0, limit) };
   } catch (err) {
     console.log(JSON.stringify({ level: 'warn', source: league, message: String(err) }));
     return { ok: false, games: [] };
@@ -676,6 +684,7 @@ async function buildFreshPayload(): Promise<ScoreboardPayload> {
     belleville,
     ohl,
     nhl,
+    nfl,
     nba,
     mlb,
     mma,
@@ -713,8 +722,9 @@ async function buildFreshPayload(): Promise<ScoreboardPayload> {
     ),
     pullOhlScores(),
     pullNhlScores(),
-    pullEspnScores('basketball/nba', 'NBA', 'TOR'),
-    pullEspnScores('baseball/mlb', 'MLB', 'TOR'),
+    pullEspnScores('football/nfl', 'NFL', 'BUF', 10),
+    pullEspnScores('basketball/nba', 'NBA', 'TOR', 8),
+    pullEspnScores('baseball/mlb', 'MLB', 'TOR', 8),
     pullMmaScores(),
     checkRegionalSource('https://thepjhl.ca'),
     checkRegionalSource('https://oshl.ca')
@@ -737,6 +747,7 @@ async function buildFreshPayload(): Promise<ScoreboardPayload> {
     ...HOCKEY_CANADA_GAMES,
     ...ohl.games,
     ...nhl.games,
+    ...nfl.games,
     ...nba.games,
     ...mlb.games,
     ...mma.games
@@ -749,6 +760,7 @@ async function buildFreshPayload(): Promise<ScoreboardPayload> {
     sources: {
       nhl: nhl.ok,
       ohl: ohl.ok,
+      nfl: nfl.ok,
       nba: nba.ok,
       mlb: mlb.ok,
       mma: mma.ok,
