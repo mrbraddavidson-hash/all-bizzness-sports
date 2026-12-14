@@ -19,6 +19,17 @@ export interface BroadcastEpisode {
 
 export const BROADCAST_EPISODES: BroadcastEpisode[] = [
   {
+    date: '2026-12-13',
+    displayDate: 'December 13, 2026',
+    youtubeId: '_XOvisy83mY',
+    runtime: '33:43',
+    headline: 'Harold & Karen Bailey: 37 Years of Madoc House League, Oil Kings 7–4 Win & World Juniors',
+    guest: 'Harold & Karen Bailey',
+    summary:
+      'Madoc community pillars Harold and Karen Bailey join Yog and Tony "The Bone" to celebrate 37 years of the Bruce Lee House League—keeping youth hockey affordable at $70 for 17 weeks and outfitting ~35 kids a year with donated gear. Plus the Tweed Oil Kings’ 7–4 win over the County Royals, Scottie Barnes’ 54-point Raptors night, Leafs/Sens/Habs recaps, Team Canada World Juniors talk, classic Madoc fastball legends, Karen’s Grind My Gears on the Madoc four-way stop, and Harold’s 9/10 dad joke.',
+    tags: ['Madoc', 'Tweed Oil Kings', 'World Juniors', 'NHL', 'Community']
+  },
+  {
     date: '2026-12-06',
     displayDate: 'December 6, 2026',
     youtubeId: 'EvNSHdw5cJA',
