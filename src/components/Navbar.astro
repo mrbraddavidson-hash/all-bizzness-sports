@@ -3,9 +3,9 @@ import { SHOW_LINKS } from '../data/showData';
 ---
 
 <header class="sticky top-0 z-50 border-b-2 border-crimson/80 bg-obsidian">
-  <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-6 lg:px-8">
+  <div class="mx-auto flex max-w-7xl flex-col items-start gap-2.5 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:py-2 sm:px-6 lg:px-8">
     <!-- Real All Bizzness Sports Podcast Crest -->
-    <a href="#top" class="group flex items-center gap-3 focus-visible:rounded-lg">
+    <a href="#top" class="group flex min-w-0 items-center gap-3 focus-visible:rounded-lg">
       <picture class="shrink-0">
         <source srcset="/assets/all-bizzness-sports-logo-thumb.avif" type="image/avif" />
         <source srcset="/assets/all-bizzness-sports-logo-thumb.webp" type="image/webp" />
@@ -19,13 +19,13 @@ import { SHOW_LINKS } from '../data/showData';
           class="h-11 w-11 rounded-lg object-contain transition-transform duration-200 group-hover:scale-105 sm:h-12 sm:w-12"
         />
       </picture>
-      <div class="leading-none">
+      <div class="min-w-0 leading-none">
         <span class="block font-display text-xl font-extrabold uppercase tracking-wide text-white sm:text-2xl">
           All Bizzness <span class="text-crimson">Sports</span>
         </span>
-        <span class="mt-0.5 flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-200">
-          <span class="inline-block h-2 w-2 rounded-full bg-crimson" aria-hidden="true"></span>
-          Live From The Holler · Yog &amp; The Bone
+        <span class="mt-0.5 flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.11em] text-slate-200 sm:tracking-[0.16em]">
+          <span class="inline-block h-2 w-2 shrink-0 rounded-full bg-crimson" aria-hidden="true"></span>
+          <span class="truncate">Live From The Holler · Yog &amp; The Bone</span>
         </span>
       </div>
     </a>
@@ -50,7 +50,7 @@ import { SHOW_LINKS } from '../data/showData';
     </nav>
 
     <!-- Colored Social Icons -->
-    <div class="flex items-center gap-2">
+    <div class="flex w-full shrink-0 items-center justify-start gap-2 sm:w-auto sm:justify-end">
       <a
         href={SHOW_LINKS.youtube}
         target="_blank"
